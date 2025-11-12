@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #dbeafe;
+            --success-color: #10b981;
+            --success-light: #d1fae5;
+            --danger-color: #ef4444;
+            --danger-light: #fee2e2;
+            --warning-color: #f59e0b;
+            --warning-light: #fef3c7;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --highlight-color: #fef08a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            text-align: right;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .heart {
+            color: #ff4d4d;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .lecture-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .lecture-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .lecture-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .lecture-card p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .lecture-card .question-count {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .exam-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .exam-title {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--primary-light);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .timer {
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 1.2rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 1s linear;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+
+        .difficulty {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .difficulty.easy {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .difficulty.medium {
+            background-color: #fed7aa;
+            color: #92400e;
+        }
+
+        .difficulty.hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .choice:hover {
+            background-color: var(--primary-light);
+        }
+
+        .choice input[type="radio"] {
+            margin-right: 0.8rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        .results-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .percentage {
+            font-size: 1.5rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-question {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .result-question-text {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+
+        .keyword {
+            background-color: var(--highlight-color);
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .result-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-choice {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            border-radius: 8px;
+        }
+
+        .correct-answer {
+            background-color: var(--success-light);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .wrong-answer {
+            background-color: var(--danger-light);
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .explanation {
+            background-color: #FFF9E6;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            margin-top: auto;
+        }
+
+        .fixed-bottom-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 1rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                padding: 1rem;
+            }
+            
+            .lecture-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .exam-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Examination System - by Mohamed Salah</h1>
+        <div class="subtitle">
+            صلّ على النبي ﷺ <span class="heart">❤️</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Home Page -->
+        <div id="homePage">
+            <div class="lecture-cards" id="lectureCards">
+                <!-- Lecture cards will be generated here -->
+            </div>
+        </div>
+
+        <!-- Exam Page -->
+        <div id="examPage" class="exam-container">
+            <div class="exam-header">
+                <h2 class="exam-title" id="examTitle"></h2>
+                <div class="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span class="timer" id="timer">00:00</span>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div id="questionsContainer">
+                <!-- Questions will be generated here -->
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="backToHomeBtn">
+                    <i class="fas fa-arrow-left"></i> Back to Main Menu
+                </button>
+                <button class="btn btn-primary" id="finishExamBtn">
+                    <i class="fas fa-check-circle"></i> Finish Exam
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="results-container">
+            <div class="score-card">
+                <div class="score" id="score"></div>
+                <div class="percentage" id="percentage"></div>
+                <div class="message" id="message"></div>
+            </div>
+            <div id="resultsContainer">
+                <!-- Results will be generated here -->
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="backToHomeFromResultsBtn">
+                    <i class="fas fa-home"></i> Back to Main Menu
+                </button>
+                <button class="btn btn-primary" id="retakeExamBtn">
+                    <i class="fas fa-redo"></i> Retake Exam
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Developed by Mohamed Salah</p>
+    </footer>
+
+    <script>
+        // Exam Data
+        const examData = {
+            'Lecture 1': {
+                'questions': [
+                    {
+                        'question': 'What is microbiology the study of?',
+                        'choices': ['a. Plants', 'b. Microorganisms', 'c. Animals', 'd. Rocks'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... علم الأحياء الدقيقة هو دراسة الكائنات الدقيقة مثل البكتيريا والفيروسات والفطريات التي لا يمكن رؤيتها بالعين المجردة.',
+                        'keywords': ['microbiology', 'microorganisms', 'study', 'bacteria', 'viruses']
+                    },
+                    {
+                        'question': 'Which organisms are too small to be seen with the naked eye?',
+                        'choices': ['a. Microorganisms', 'b. Mammals', 'c. Birds', 'd. Insects'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكائنات الدقيقة صغيرة جدًا بحيث لا يمكن رؤيتها بالعين المجردة وتتطلب المجهر لرؤيتها، على عكس الثدييات والطيور والحشرات.',
+                        'keywords': ['microorganisms', 'small', 'naked eye', 'microscope', 'size']
+                    },
+                    {
+                        'question': 'Viruses are considered:',
+                        'choices': ['a. Cellular organisms', 'b. Acellular entities', 'c. Prokaryotic cells', 'd. Eukaryotic cells'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الفيروسات ليست خلايا كاملة بل هي كيانات غير خلوية تحتوي على مادة وراثية محاطة بغلاف بروتيني، وتحتاج إلى خلايا مضيفة للتكاثر.',
+                        'keywords': ['viruses', 'acellular', 'non-cellular', 'genetic material', 'host cells']
+                    },
+                    {
+                        'question': 'Prokaryotes lack:',
+                        'choices': ['a. Ribosomes', 'b. Plasma membrane', 'c. True nucleus', 'd. DNA'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكائنات بدائية النواة (مثل البكتيريا) تحتوي على DNA ولكنها تفتقر إلى نواة حقيقية محاطة بغشاء، حيث يوجد DNA في منطقة تسمى النواة البدائية.',
+                        'keywords': ['prokaryotes', 'nucleus', 'DNA', 'cell structure', 'bacteria']
+                    },
+                    {
+                        'question': 'Eukaryotes have:',
+                        'choices': ['a. No nucleus', 'b. True nucleus', 'c. Only circular DNA', 'd. No cytoplasm'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكائنات حقيقية النواة (مثل الخلايا الحيوانية والنباتية) تحتوي على نواة حقيقية محاطة بغشاء تحمي المادة الوراثية الخطية.',
+                        'keywords': ['eukaryotes', 'nucleus', 'membrane-bound', 'linear DNA', 'cell structure']
+                    },
+                    {
+                        'question': 'Typical size of prokaryotic cells is:',
+                        'choices': ['a. 0.2–2.0 µm', 'b. 10–100 µm', 'c. 200–500 µm', 'd. 1–2 mm'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الخلايا بدائية النواة صغيرة جدًا، عادةً ما يتراوح حجمها بين 0.2-2.0 ميكرومتر، وهو ما يجعلها أصغر بكثير من الخلايا حقيقية النواة.',
+                        'keywords': ['prokaryotes', 'size', 'micrometers', 'cell dimensions', 'bacteria']
+                    },
+                    {
+                        'question': 'Typical size of eukaryotic cells is:',
+                        'choices': ['a. 0.2–2.0 µm', 'b. 10–100 µm', 'c. 1–2 mm', 'd. 200–500 µm'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الخلايا حقيقية النواة أكبر بشكل عام من الخلايا بدائية النواة، ويتراوح حجمها عادةً بين 10-100 ميكرومتر.',
+                        'keywords': ['eukaryotes', 'size', 'micrometers', 'cell dimensions', 'larger cells']
+                    },
+                    {
+                        'question': 'Prokaryotic ribosomes are:',
+                        'choices': ['a. 80S', 'b. 70S', 'c. 60S', 'd. 50S'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الريبوسومات في الكائنات بدائية النواة هي من نوع 70S، وهي أصغر من الريبوسومات في الكائنات حقيقية النواة (80S). هذا الاختلاف مهم في تصميم المضادات الحيوية.',
+                        'keywords': ['prokaryotes', 'ribosomes', '70S', 'protein synthesis', 'antibiotic target']
+                    },
+                    {
+                        'question': 'Eukaryotic ribosomes are mainly:',
+                        'choices': ['a. 70S', 'b. 80S', 'c. 50S', 'd. 30S'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الريبوسومات في الكائنات حقيقية النواة هي من نوع 80S، وهي أكبر من الريبوسومات في الكائنات بدائية النواة (70S). هذا الاختلاف يسمح للمضادات الحيوية باستهداف البكتيريا بشكل انتقائي.',
+                        'keywords': ['eukaryotes', 'ribosomes', '80S', 'protein synthesis', 'selective toxicity']
+                    },
+                    {
+                        'question': 'Prokaryotic cell division occurs by:',
+                        'choices': ['a. Mitosis', 'b. Meiosis', 'c. Binary fission', 'd. Budding'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تنقسم الخلايا بدائية النواة عن طريق الانقسام الثنائي، حيث تنقسم الخلية الأم إلى خليتين متطابقتين، على عكس الانقسام المتساوي أو المنصف في الخلايا حقيقية النواة.',
+                        'keywords': ['prokaryotes', 'cell division', 'binary fission', 'asexual reproduction', 'bacteria']
+                    },
+                    {
+                        'question': 'Eukaryotic cell division occurs by:',
+                        'choices': ['a. Binary fission', 'b. Mitosis', 'c. Conjugation', 'd. Fragmentation'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تنقسم الخلايا حقيقية النواة عن طريق الانقسام المتساوي (mitosis)، وهي عملية معقدة تشمل مراحل متعددة وتضمن توزيع المادة الوراثية بشكل متساوٍ بين الخلايا الابنة.',
+                        'keywords': ['eukaryotes', 'cell division', 'mitosis', 'chromosome segregation', 'cell cycle']
+                    },
+                    {
+                        'question': 'Gram-positive bacteria retain which stain?',
+                        'choices': ['a. Safranin', 'b. Crystal violet', 'c. Methylene blue', 'd. None'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا موجبة الجرام تحتفظ بلور البلورات (crystal violet) أثناء صبغة جرام بسبب جدار الخلية السميك الذي يحتوي على طبقة ببتيدوغليكان كثيفة.',
+                        'keywords': ['Gram-positive', 'crystal violet', 'cell wall', 'peptidoglycan', 'staining']
+                    },
+                    {
+                        'question': 'Gram-negative bacteria appear:',
+                        'choices': ['a. Purple', 'b. Pink/red', 'c. Green', 'd. Blue'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا سالبة الجرام تظهر باللون الوردي/الأحمر بعد صبغة جرام لأنها لا تحتفظ بلور البلورات وتأخذ صبغة السفرانين المضادة (safranin).',
+                        'keywords': ['Gram-negative', 'pink/red', 'safranin', 'outer membrane', 'thin peptidoglycan']
+                    },
+                    {
+                        'question': 'Rod-shaped bacteria are called:',
+                        'choices': ['a. Cocci', 'b. Bacilli', 'c. Spirilla', 'd. Vibrio'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا العصوية (bacilli) هي التي لها شكل قضيب أو أسطوانة، على عكس البكتيريا الكروية (cocci) أو الحلزونية (spirilla).',
+                        'keywords': ['rod-shaped', 'bacilli', 'bacteria morphology', 'shape classification', 'cylindrical']
+                    },
+                    {
+                        'question': 'Spherical bacteria are called:',
+                        'choices': ['a. Bacilli', 'b. Cocci', 'c. Spirilla', 'd. Spirochetes'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا الكروية (cocci) هي التي لها شكل كروي، ويمكن أن تظهر بشكل منفرد أو في سلاسل أو عناقيد.',
+                        'keywords': ['spherical', 'cocci', 'bacteria morphology', 'shape classification', 'round']
+                    },
+                    {
+                        'question': 'Curved bacteria are called:',
+                        'choices': ['a. Spirilla', 'b. Vibrio', 'c. Spirochetes', 'd. Actinomycetes'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا المنحنية (vibrio) لها شكل فاصلة أو منحني، مثل ضمة الكوليرا، وتختلف عن البكتيريا الحلزونية الكاملة (spirilla) أو اللولبية (spirochetes).',
+                        'keywords': ['curved', 'vibrio', 'comma-shaped', 'bacteria morphology', 'cholera']
+                    },
+                    {
+                        'question': 'Spiral-shaped bacteria with flexible bodies are:',
+                        'choices': ['a. Cocci', 'b. Bacilli', 'c. Spirochetes', 'd. Vibrio'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا اللولبية (spirochetes) لها أجسام حلزونية مرنة وتتحرك عن طريق الالتواء، مثل بوريليا بورغدورفيري المسببة لمرض لايم.',
+                        'keywords': ['spiral-shaped', 'flexible', 'spirochetes', 'corkscrew motion', 'Lyme disease']
+                    },
+                    {
+                        'question': 'Pathogens are organisms that:',
+                        'choices': ['a. Do not cause disease', 'b. Cause disease', 'c. Help immunity', 'd. Are always harmless'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... مسببات الأمراض (pathogens) هي الكائنات الدقيقة التي تسبب المرض للإنسان أو الحيوانات أو النباتات، مثل البكتيريا والفيروسات والفطريات الممرضة.',
+                        'keywords': ['pathogens', 'disease-causing', 'virulence', 'infection', 'microorganisms']
+                    },
+                    {
+                        'question': 'Commensals are normally:',
+                        'choices': ['a. Pathogenic', 'b. Non-pathogenic', 'c. Always harmful', 'd. Viruses only'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكائنات المتعايشة (commensals) هي الكائنات الدقيقة التي تعيش في الجسم دون إحداث ضرر، وقد تكون مفيدة في بعض الأحيان، مثل البكتيريا النافعة في الأمعاء.',
+                        'keywords': ['commensals', 'non-pathogenic', 'normal flora', 'harmless', 'microbiome']
+                    },
+                    {
+                        'question': 'Which method is used for genotypic identification of microbes?',
+                        'choices': ['a. Gram staining', 'b. PCR', 'c. Microscopy', 'd. Culture media only'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تفاعل البلمرة المتسلسل (PCR) هو تقنية جزيئية تستخدم لتضخيم وتحديد الحمض النووي للميكروبات، مما يسمح بالتعرف الجيني الدقيق على الأنواع المختلفة.',
+                        'keywords': ['PCR', 'genotypic identification', 'DNA amplification', 'molecular techniques', 'genetic analysis']
+                    }
+                ]
+            },
+            'Lecture 2': {
+                'questions': [
+                    {
+                        'question': 'What is the main function of the bacterial cell wall?',
+                        'choices': ['A) Digestion', 'B) Energy production', 'C) Protection and support', 'D) Storage'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... جدار الخلية البكتيرية يوفر الحماية والدعم الهيكلي للخلية، ويمنع انفجارها بسبب الضغط الأسموزي، وهو مهم لبقاء البكتيريا في بيئات مختلفة.',
+                        'keywords': ['cell wall', 'protection', 'support', 'structural integrity', 'osmotic pressure']
+                    },
+                    {
+                        'question': 'What differentiates Gram-positive bacteria from Gram-negative bacteria?',
+                        'choices': ['A) Presence of an outer membrane', 'B) Thickness of the peptidoglycan layer', 'C) Presence of pili', 'D) Capsule formation'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الفرق الرئيسي بين البكتيريا موجبة وسالبة الجرام هو سمك طبقة الببتيدوغليكان؛ حيث تكون سميكة في البكتيريا موجبة الجرام ورقيقة في البكتيريا سالبة الجرام.',
+                        'keywords': ['Gram-positive', 'Gram-negative', 'peptidoglycan', 'cell wall structure', 'staining']
+                    },
+                    {
+                        'question': 'Which of the following components is found only in Gram-negative bacteria?',
+                        'choices': ['A) Thick peptidoglycan layer', 'B) Teichoic acid', 'C) Outer membrane with Lipid A', 'D) Nucleus'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الغشاء الخارجي مع الدهون A هو مكون فريد للبكتيريا سالبة الجرام، ويحتوي على الليبوبوليسكاريد الذي يسبب الاستجابة الالتهابية في الجسم.',
+                        'keywords': ['Gram-negative', 'outer membrane', 'Lipid A', 'LPS', 'unique component']
+                    },
+                    {
+                        'question': 'What is the function of teichoic acid in Gram-positive bacteria?',
+                        'choices': ['A) Causes septic shock', 'B) Increases thickness', 'C) Aids in digestion', 'D) Storage'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... حمض التيكويك في البكتيريا موجبة الجرام يمكن أن يسبب الصدمة الإنتانية عند تحرره، وهو يلعب دورًا في تنظيم أيونات الخلية وتثبيت البروتينات.',
+                        'keywords': ['teichoic acid', 'Gram-positive', 'septic shock', 'cell wall', 'inflammatory response']
+                    },
+                    {
+                        'question': 'Which of the following is a site for respiratory enzymes in bacterial cells?',
+                        'choices': ['A) Cytoplasm', 'B) Cytoplasmic membrane', 'C) Capsule', 'D) Cell wall'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الغشاء السيتوبلازمي في البكتيريا يحتوي على إنزيمات التنفس الخلوي، حيث لا تحتوي البكتيريا على متقدرات مثل الخلايا حقيقية النواة.',
+                        'keywords': ['respiratory enzymes', 'cytoplasmic membrane', 'cellular respiration', 'energy production', 'bacteria']
+                    },
+                    {
+                        'question': 'What is the main component of the bacterial cytoplasm?',
+                        'choices': ['A) Glycogen', 'B) DNA', 'C) Proteins', 'D) Fatty acids'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المكون الرئيسي للسيتوبلازم البكتيري هو الحمض النووي (DNA)، الذي يحتوي على المعلومات الوراثية اللازمة لوظائف الخلية وتكاثرها.',
+                        'keywords': ['cytoplasm', 'DNA', 'genetic material', 'bacterial cell', 'chromosome']
+                    },
+                    {
+                        'question': 'What is the role of mesosomes in bacterial cells?',
+                        'choices': ['A) Transport substances', 'B) Storage', 'C) Assist in cell division', 'D) Digest food'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الميسوسومات هي طيات في الغشاء السيتوبلازمي للبكتيريا تساعد في عملية انقسام الخلية وتوزيع المادة الوراثية بشكل صحيح بين الخلايا الابنة.',
+                        'keywords': ['mesosomes', 'cell division', 'membrane invagination', 'DNA segregation', 'bacteria']
+                    },
+                    {
+                        'question': 'Which of the following is a storage site for nutrients in bacterial cells?',
+                        'choices': ['A) Plasmid', 'B) Vesicles', 'C) Lipid granules', 'D) Glycocalyx'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الحبيبات الدهنية في البكتيريا تعمل كمواقع لتخزين العناصر الغذائية، خاصة الدهون والمركبات عالية الطاقة، لاستخدامها عند الحاجة.',
+                        'keywords': ['storage', 'nutrients', 'lipid granules', 'energy reserve', 'bacterial cell']
+                    },
+                    {
+                        'question': 'What is the genetic structure that exists outside the main chromosome in bacteria?',
+                        'choices': ['A) Capsule', 'B) Plasmid', 'C) Pili', 'D) Cell wall'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البلازميدات هي هياكل وراثية دائرية صغيرة توجد خارج الكروموسوم الرئيسي في البكتيريا، وتحتوي على جينات إضافية مثل مقاومة المضادات الحيوية.',
+                        'keywords': ['plasmid', 'extrachromosomal DNA', 'genetic structure', 'antibiotic resistance', 'bacteria']
+                    },
+                    {
+                        'question': 'Which of the following is not an essential component of a bacterial cell?',
+                        'choices': ['A) Cell wall', 'B) Capsule', 'C) Cytoplasm', 'D) Ribosomes'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكبسولة ليست مكونًا أساسيًا لجميع البكتيريا، فهي توجد في بعض الأنواع فقط وتوفر حماية إضافية، على عكس جدار الخلية والسيتوبلازم والريبوسومات التي ضرورية لجميع البكتيريا.',
+                        'keywords': ['non-essential', 'capsule', 'bacterial cell', 'virulence factor', 'optional structure']
+                    },
+                    {
+                        'question': 'What is the primary function of the capsule in bacterial cells?',
+                        'choices': ['A) Energy production', 'B) Protection from phagocytosis', 'C) Water storage', 'D) Enhancing cell movement'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكبسولة البكتيرية تحمي الخلية من البلعمة بواسطة خلايا الجهاز المناعي، مما يزيد من قدرة البكتيريا على البقاء في الجسم وإحداث العدوى.',
+                        'keywords': ['capsule', 'protection', 'phagocytosis', 'immune evasion', 'virulence factor']
+                    },
+                    {
+                        'question': 'Which of the following components is responsible for motility in bacteria?',
+                        'choices': ['A) Pili', 'B) Plasmid', 'C) Flagella', 'D) Granules'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأسواط (flagella) هي هياكل تشبه الشعيرات تسمح للبكتيريا بالحركة، وهي تدور مثل الدوافع لدفع الخلية في السائل.',
+                        'keywords': ['motility', 'flagella', 'movement', 'bacterial locomotion', 'propeller-like']
+                    },
+                    {
+                        'question': 'What is the function of ribosomes in bacterial cells?',
+                        'choices': ['A) Digestion', 'B) Protein production', 'C) Storage', 'D) Transport'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الريبوسومات في البكتيريا مسؤولة عن إنتاج البروتينات عن طريق ترجمة الرسائل الوراثية (mRNA) إلى سلاسل بروتينية، وهي ضرورية لجميع وظائف الخلية.',
+                        'keywords': ['ribosomes', 'protein production', 'translation', 'protein synthesis', 'bacterial cell']
+                    },
+                    {
+                        'question': 'Which structure allows bacteria to resist harsh environmental conditions?',
+                        'choices': ['A) Cell wall', 'B) Plasmid', 'C) Endospores', 'D) Ribosomes'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأبواغ الداخلية (endospores) هي هياكل مقاومة للظروف البيئية القاسية مثل الحرارة العالية والجفاف والإشعاع، وتسمح للبكتيريا بالبقاء حتى تتحسن الظروف.',
+                        'keywords': ['endospores', 'resistance', 'harsh conditions', 'survival', 'dormant state']
+                    },
+                    {
+                        'question': 'What is responsible for the Gram stain reaction in bacteria?',
+                        'choices': ['A) Chromosome structure', 'B) Thickness of the cell wall', 'C) Protein content', 'D) Presence of plasmids'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... رد فعل صبغة جرام يعتمد على سمك جدار الخلية؛ فالبكتيريا ذات الجدار السميك (موجبة الجرام) تحتفظ بالصبغة الأولية، بينما البكتيريا ذات الجدار الرقيق (سالبة الجرام) تفقد الصبغة الأولية.',
+                        'keywords': ['Gram stain', 'cell wall thickness', 'staining reaction', 'peptidoglycan', 'bacterial classification']
+                    },
+                    {
+                        'question': 'Which component is responsible for transporting nutrients in and out of the bacterial cell?',
+                        'choices': ['A) Cell wall', 'B) Cytoplasm', 'C) Cytoplasmic membrane', 'D) Pili'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الغشاء السيتوبلازمي مسؤول عن نقل المواد الغذائية والمواد الأخرى إلى داخل وخارج الخلية البكتيرية، وينظم هذا النقل عبر بروتينات النقل المتخصصة.',
+                        'keywords': ['transport', 'nutrients', 'cytoplasmic membrane', 'selective permeability', 'transport proteins']
+                    },
+                    {
+                        'question': 'Which of the following is primarily found in Gram-negative bacteria and helps break down certain antibiotics?',
+                        'choices': ['A) Outer membrane', 'B) Peptidoglycan layer', 'C) Vacuoles', 'D) Periplasmic space'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الفضاء المحيطي في البكتيريا سالبة الجرام يحتوي على إنزيمات مثل بيتا-لاكتاماز التي يمكنها تكسير بعض المضادات الحيوية مثل البنسلين، مما يساهم في مقاومة المضادات الحيوية.',
+                        'keywords': ['periplasmic space', 'Gram-negative', 'antibiotic breakdown', 'beta-lactamase', 'resistance']
+                    },
+                    {
+                        'question': 'Which structure enables bacteria to adhere to surfaces?',
+                        'choices': ['A) Flagella', 'B) Pili', 'C) Vesicles', 'D) Ribosomes'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الشعيرات (pili) هي هياكل تشبه الشعيرات الدقيقة تسمح للبكتيريا بالالتصاق بالأسطح، بما في ذلك خلايا المضيف، مما يساعد في تكوين المستعمرات وإحداث العدوى.',
+                        'keywords': ['adherence', 'pili', 'attachment', 'surface binding', 'colonization']
+                    },
+                    {
+                        'question': 'Which of the following is primarily found in Gram-positive bacteria?',
+                        'choices': ['A) Thick peptidoglycan structure', 'B) Outer membrane', 'C) Lipid A', 'D) Pili'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا موجبة الجرام تتميز بوجود طبقة ببتيدوغليكان سميكة في جدار الخلية، وهو ما يمنحها قدرتها على الاحتفاظ بصبغة البلورات في اختبار جرام.',
+                        'keywords': ['Gram-positive', 'thick peptidoglycan', 'cell wall structure', 'staining', 'bacterial classification']
+                    },
+                    {
+                        'question': 'What is the genetic structure used to identify specific bacterial species?',
+                        'choices': ['A) Plasmid', 'B) Capsule', 'C) DNA', 'D) Pili'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الحمض النووي (DNA) هو الهيكل الوراثي المستخدم لتحديد أنواع البكتيريا المحددة، حيث يحتوي على معلومات فريدة تميز كل نوع عن الآخر.',
+                        'keywords': ['identification', 'DNA', 'genetic structure', 'species determination', 'molecular analysis']
+                    }
+                ]
+            },
+            'Lecture 3': {
+                'questions': [
+                    {
+                        'question': 'What is the definition of bacterial growth?',
+                        'choices': ['A) Increase in size only', 'B) Increase in number and size by cell division', 'C) Decrease in size', 'D) Decrease in number'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... نمو البكتيريا يعني زيادة في العدد والحجم عن طريق انقسام الخلايا، حيث تنقسم الخلية الأم إلى خليتين ابنتين وتتكرر هذه العملية.',
+                        'keywords': ['bacterial growth', 'cell division', 'increase in number', 'population growth', 'reproduction']
+                    },
+                    {
+                        'question': 'What does "generation time" refer to in bacteria?',
+                        'choices': ['A) Time required for a bacterium to divide and double in number', 'B) Time required for DNA replication', 'C) Time required for protein synthesis', 'D) Total lifespan of a bacterium'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... وقت الجيل هو الفترة الزمنية التي تحتاجها البكتيريا للانقسام ومضاعفة عددها، وهو يختلف باختلاف نوع البكتيريا وظروف النمو.',
+                        'keywords': ['generation time', 'doubling time', 'cell division', 'population doubling', 'growth rate']
+                    },
+                    {
+                        'question': 'Which bacterium has a short generation time of approximately 20 minutes?',
+                        'choices': ['A) Mycobacterium', 'B) Streptococcus', 'C) E. coli', 'D) Salmonella'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الإشريكية القولونية (E. coli) لها وقت جيل قصير يبلغ حوالي 20 دقيقة في الظروف المثلى، مما يجعلها تنمو بسرعة كبيرة في المختبر.',
+                        'keywords': ['E. coli', 'short generation time', 'rapid growth', '20 minutes', 'model organism']
+                    },
+                    {
+                        'question': 'What process is the primary mechanism for bacterial cell replication?',
+                        'choices': ['A) Meiosis', 'B) Binary fission', 'C) Mitosis', 'D) Spore formation'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الانقسام الثنائي هو الآلية الرئيسية لتكاثر الخلايا البكتيرية، حيث تنقسم الخلية الأم إلى خليتين ابنتين متطابقتين وراثيًا.',
+                        'keywords': ['binary fission', 'cell replication', 'asexual reproduction', 'bacterial division', 'DNA replication']
+                    },
+                    {
+                        'question': 'Which step in binary fission involves DNA replication beginning at a specific site?',
+                        'choices': ['A) Origin of replication', 'B) Cell wall division', 'C) Protein synthesis', 'D) Cytoplasmic division'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... أصل النسخ هو الموقع المحدد في كروموسوم البكتيريا حيث تبدأ عملية نسخ الحمض النووي، وهي خطوة حاسمة في الانقسام الثنائي.',
+                        'keywords': ['origin of replication', 'DNA replication', 'binary fission', 'chromosome duplication', 'cell cycle']
+                    },
+                    {
+                        'question': 'What is the first phase of the bacterial growth curve called?',
+                        'choices': ['A) Log phase', 'B) Lag phase', 'C) Stationary phase', 'D) Death phase'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... مرحلة التأخير (lag phase) هي المرحلة الأولى من منحنى نمو البكتيريا، حيث تتكيف الخلايا مع البيئة الجديدة وتستعد للانقسام.',
+                        'keywords': ['lag phase', 'growth curve', 'adaptation period', 'first phase', 'bacterial growth']
+                    },
+                    {
+                        'question': 'In which phase of the growth curve do bacteria rapidly divide?',
+                        'choices': ['A) Lag phase', 'B) Stationary phase', 'C) Log phase', 'D) Death phase'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... في مرحلة النمو اللوغاريتمي (log phase)، تنقسم البكتيريا بسرعة قصوى، مما يؤدي إلى زيادة أسية في عدد الخلايا.',
+                        'keywords': ['log phase', 'rapid division', 'exponential growth', 'growth curve', 'bacterial multiplication']
+                    },
+                    {
+                        'question': 'What type of bacteria require organic carbon and nitrogen sources for growth?',
+                        'choices': ['A) Autotrophic bacteria', 'B) Heterotrophic bacteria', 'C) Chemolithotrophic bacteria', 'D) Photosynthetic bacteria'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا غير التغذية الذاتية (heterotrophic) تحتاج إلى مصادر عضوية للكربون والنيتروجين للنمو، حيث لا تستطيع تصنيع مركباتها العضوية الخاصة من مواد بسيطة.',
+                        'keywords': ['heterotrophic bacteria', 'organic carbon', 'organic nitrogen', 'nutrient requirements', 'growth factors']
+                    },
+                    {
+                        'question': 'Which of the following is a growth factor needed by pathogenic bacteria?',
+                        'choices': ['A) Amino acids', 'B) Carbon dioxide', 'C) Magnesium', 'D) Sodium chloride'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأحماض الأمينية هي عوامل نمو أساسية للبكتيريا الممرضة، حيث تستخدمها في بناء البروتينات اللازمة للوظائف الخلوية والنمو.',
+                        'keywords': ['growth factors', 'amino acids', 'pathogenic bacteria', 'protein synthesis', 'nutritional requirements']
+                    },
+                    {
+                        'question': 'Which element is required in small amounts for bacterial growth?',
+                        'choices': ['A) Oxygen only', 'B) Carbon only', 'C) Inorganic ions like calcium and magnesium', 'D) Nitrogen only'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأيونات غير العضوية مثل الكالسيوم والمغنيسيوم مطلوبة بكميات صغيرة لنمو البكتيريا، حيث تعمل كعوامل مساعدة في الإنزيمات وتساهم في استقرار الهياكل الخلوية.',
+                        'keywords': ['trace elements', 'inorganic ions', 'calcium', 'magnesium', 'micronutrients']
+                    },
+                    {
+                        'question': 'What is the term for bacteria that require increased carbon dioxide concentrations for growth?',
+                        'choices': ['A) Facultative anaerobes', 'B) Aerobes', 'C) Capnophilic bacteria', 'D) Obligate anaerobes'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا المحبة لثاني أكسيد الكربون (capnophilic) تحتاج إلى تركيزات عالية من ثاني أكسيد الكربون للنمو، مثل بكتيريا هيموفيلوس أنفلونزا التي تتطلب 5-10% CO2.',
+                        'keywords': ['capnophilic bacteria', 'carbon dioxide requirement', 'growth conditions', 'atmospheric requirements', 'specialized growth']
+                    },
+                    {
+                        'question': 'What is the optimal pH range for most pathogenic bacteria?',
+                        'choices': ['A) Acidic, below 4.0', 'B) Neutral, around 7.2–7.6', 'C) Alkaline, above 9.0', 'D) Very acidic, around 3.0'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... معظم البكتيريا الممرضة تنمو بشكل أفضل في درجة حموضة محايدة حوالي 7.2-7.6، وهو قريب من درجة حموضة أجسام الإنسان، مما يسمح لها بالتكيف والبقاء.',
+                        'keywords': ['optimal pH', 'neutral pH', 'pathogenic bacteria', 'growth conditions', 'environmental factors']
+                    },
+                    {
+                        'question': 'What temperature range is ideal for the growth of mesophilic bacteria?',
+                        'choices': ['A) 0–10°C', 'B) 15–25°C', 'C) 25–40°C', 'D) 50–70°C'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا المحبة للحرارة المعتدلة (mesophilic) تنمو بشكل أفضل في درجات حرارة تتراوح بين 25-40 درجة مئوية، وهي تشمل معظم البكتيريا الممرضة للإنسان.',
+                        'keywords': ['mesophilic bacteria', 'optimal temperature', '25-40°C', 'temperature range', 'growth conditions']
+                    },
+                    {
+                        'question': 'Which of the following is a physical requirement for bacterial growth?',
+                        'choices': ['A) Temperature', 'B) Amino acids', 'C) Carbohydrates', 'D) Vitamins'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... درجة الحرارة هي متطلب فيزيائي لنمو البكتيريا، حيث تؤثر على سرعة التفاعلات الكيميائية في الخلية ونشاط الإنزيمات.',
+                        'keywords': ['physical requirements', 'temperature', 'bacterial growth', 'environmental factors', 'optimal conditions']
+                    },
+                    {
+                        'question': 'Which type of bacteria can grow with or without oxygen?',
+                        'choices': ['A) Aerobes', 'B) Anaerobes', 'C) Facultative anaerobes', 'D) Capnophilic bacteria'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا اللاهوائية الاختيارية (facultative anaerobes) يمكن أن تنمو في وجود أو غياب الأكسجين، حيث يمكنها استخدام الأكسجين عند توفره أو اللجوء إلى التخمر عند غيابه.',
+                        'keywords': ['facultative anaerobes', 'oxygen tolerance', 'metabolic flexibility', 'aerobic respiration', 'anaerobic growth']
+                    },
+                    {
+                        'question': 'What is the role of osmotic pressure in bacterial growth?',
+                        'choices': ['A) To allow DNA replication', 'B) To maintain cell structure and function', 'C) To break down proteins', 'D) To promote binary fission'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الضغط الأسموزي مهم للحفاظ على بنية ووظيفة الخلية البكتيرية، حيث يساعد في تنظيم حركة الماء عبر الغشاء الخلوي ويمنع انفجار الخلية أو انكماشها.',
+                        'keywords': ['osmotic pressure', 'cell structure', 'cell function', 'water balance', 'membrane integrity']
+                    },
+                    {
+                        'question': 'What type of bacteria are described as fastidious?',
+                        'choices': ['A) Those needing minimal nutrients', 'B) Those requiring high levels of growth factors', 'C) Those that can grow in extreme temperatures', 'D) Those using sunlight for growth'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا المتطلبة (fastidious) هي التي تحتاج إلى مستويات عالية من عوامل النمو ومتطلبات غذائية معقدة للنمو، مما يجعل زراعتها في المختبر صعبة.',
+                        'keywords': ['fastidious bacteria', 'complex nutritional requirements', 'growth factors', 'specialized media', 'difficult culture']
+                    },
+                    {
+                        'question': 'Which ion is commonly required in small amounts for bacterial metabolism?',
+                        'choices': ['A) Sodium (Na)', 'B) Potassium (K)', 'C) Sulfur (S)', 'D) All of the above'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الصوديوم والبوتاسيوم والكبريت مطلوبة بكميات صغيرة لعملية الأيض البكتيري، حيث تلعب أدوارًا مهمة في توازن السوائل ونقل الإشارات وتركيب البروتينات.',
+                        'keywords': ['ions', 'sodium', 'potassium', 'sulfur', 'bacterial metabolism']
+                    },
+                    {
+                        'question': 'What characteristic describes pathogenic bacteria in relation to carbon and nitrogen sources?',
+                        'choices': ['A) Use inorganic sources only', 'B) Are primarily heterotrophic', 'C) Use only carbon dioxide', 'D) Are strictly autotrophic'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا الممرضة هي في الغالب غير ذاتية التغذية (heterotrophic)، مما يعني أنها تعتمد على مصادر عضوية للكربون والنيتروجين، وتحصل عليها من المضيف.',
+                        'keywords': ['pathogenic bacteria', 'heterotrophic', 'carbon sources', 'nitrogen sources', 'nutritional requirements']
+                    },
+                    {
+                        'question': 'What is the function of the bacterial growth curve in clinical settings?',
+                        'choices': ['A) To understand infection rates', 'B) To predict the effectiveness of treatments', 'C) To track bacterial replication rates', 'D) All of the above'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... منحنى نمو البكتيريا له وظائف متعددة في البيئات السريرية، حيث يساعد في فهم معدلات العدوى، والتنبؤ بفعالية العلاجات، وتتبع معدلات تكاثر البكتيريا.',
+                        'keywords': ['growth curve', 'clinical applications', 'infection rates', 'treatment effectiveness', 'bacterial replication']
+                    }
+                ]
+            },
+            'Lecture 4': {
+                'questions': [
+                    {
+                        'question': 'What is the primary structure that contains the genetic material in bacteria?',
+                        'choices': ['a) Plasmid', 'b) Bacterial chromosome', 'c) Ribosome', 'd) Cell wall'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكروموسوم البكتيري هو الهيكل الرئيسي الذي يحتوي على المادة الوراثية في البكتيريا، وهو عبارة عن جزيء دائري من DNA يحتوي على معلومات وراثية ضرورية لوظائف الخلية.',
+                        'keywords': ['genetic material', 'bacterial chromosome', 'DNA', 'hereditary information', 'nucleoid']
+                    },
+                    {
+                        'question': 'Which process involves the uptake of free DNA by a bacterial cell?',
+                        'choices': ['a) Conjugation', 'b) Transformation', 'c) Transduction', 'd) Binary fission'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... التحول (transformation) هو عملية امتصاص DNA حر من البيئة المحيطة بالخلية البكتيرية، ويمكن أن يؤدي إلى تغييرات وراثية في البكتيريا.',
+                        'keywords': ['transformation', 'DNA uptake', 'genetic exchange', 'free DNA', 'bacterial genetics']
+                    },
+                    {
+                        'question': 'What type of bacteriophage replicates its genome and causes the host cell to lyse?',
+                        'choices': ['a) Temperate phage', 'b) Lytic phage', 'c) Prophage', 'd) Retrovirus'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العاثية الحالة (lytic phage) هي فيروس يصيب البكتيريا وينسخ مادته الوراثية داخلها، ثم يؤدي إلى تحلل الخلية المضيفة وإطلاق فيروسات جديدة.',
+                        'keywords': ['lytic phage', 'bacteriophage', 'host cell lysis', 'viral replication', 'bacterial virus']
+                    },
+                    {
+                        'question': 'Which of the following is a method of horizontal gene transfer in bacteria?',
+                        'choices': ['a) Mitosis', 'b) Meiosis', 'c) Conjugation', 'd) Cytokinesis'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الاقتران (conjugation) هو طريقة لنقل الجينات الأفقي في البكتيريا، حيث يتم نقل المادة الوراثية مباشرة من خلية بكتيرية إلى أخرى عبر اتصال فيزيائي.',
+                        'keywords': ['horizontal gene transfer', 'conjugation', 'genetic exchange', 'bacterial mating', 'DNA transfer']
+                    },
+                    {
+                        'question': 'What is the role of plasmids in bacterial genetics?',
+                        'choices': ['a) They are part of the bacterial chromosome.', 'b) They carry genes that can provide advantages, such as antibiotic resistance.', 'c) They are involved in cell division.', 'd) They are responsible for protein synthesis.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البلازميدات هي جزيئات DNA دائرية صغيرة تحمل جينات يمكن أن توفر مزايا للبكتيريا، مثل مقاومة المضادات الحيوية أو القدرة على إنتاج السموم.',
+                        'keywords': ['plasmids', 'antibiotic resistance', 'extrachromosomal DNA', 'genetic advantages', 'bacterial genetics']
+                    },
+                    {
+                        'question': 'Which of the following is NOT a mechanism of gene transfer in bacteria?',
+                        'choices': ['a) Transformation', 'b) Conjugation', 'c) Transduction', 'd) Replication'],
+                        'correct_answer': 'd',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... النسخ المتماثل (replication) ليس آلية لنقل الجينات في البكتيريا، بل هو عملية نسخ المادة الوراثية داخل الخلية نفسها. آليات نقل الجينات تشمل التحول والاقتران والتنبيغ.',
+                        'keywords': ['gene transfer mechanisms', 'transformation', 'conjugation', 'transduction', 'DNA replication']
+                    },
+                    {
+                        'question': 'What is the term for the genetic variation that arises from mutations?',
+                        'choices': ['a) Phenotypic variation', 'b) Genotypic variation', 'c) Homologous recombination', 'd) Genetic drift'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... التباين الجيني (genotypic variation) هو التغيير في المادة الوراثية الذي ينتج عن الطفرات، مما يؤدي إلى اختلافات في التركيب الجيني للكائن.',
+                        'keywords': ['genotypic variation', 'mutations', 'genetic changes', 'DNA alterations', 'bacterial diversity']
+                    },
+                    {
+                        'question': 'In bacterial conjugation, what structure is typically used to transfer DNA?',
+                        'choices': ['a) Pilus', 'b) Flagellum', 'c) Capsule', 'd) Endospore'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... في اقتران البكتيريا، يتم استخدام الشعيرة (pilus) كجسر لنقل المادة الوراثية من الخلية المانحة إلى الخلية المتلقية.',
+                        'keywords': ['conjugation', 'pilus', 'DNA transfer', 'bacterial mating', 'sex pilus']
+                    },
+                    {
+                        'question': 'Which of the following describes transduction?',
+                        'choices': ['a) Transfer of DNA through direct contact.', 'b) Transfer of DNA via a bacteriophage.', 'c) Uptake of naked DNA from the environment.', 'd) Division of a bacterial cell into two.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... التنبيغ (transduction) هو عملية نقل المادة الوراثية من خلية بكتيرية إلى أخرى عبر فيروس بكتيري (bacteriophage)، وهو أحد طرق نقل الجينات الأفقي في البكتيريا.',
+                        'keywords': ['transduction', 'bacteriophage', 'DNA transfer', 'viral vector', 'genetic exchange']
+                    },
+                    {
+                        'question': 'What is the function of transposable elements in bacteria?',
+                        'choices': ['a) They replicate independently of the chromosome.', 'b) They can move within the genome and cause mutations.', 'c) They are involved in protein synthesis.', 'd) They protect the cell from phages.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العناصر القابلة للنقل (transposable elements) هي أجزاء من DNA يمكنها التحرك داخل الجينوم البكتيري، مما يسبب طفرات ويساهم في التنوع الجيني.',
+                        'keywords': ['transposable elements', 'jumping genes', 'genome mobility', 'mutations', 'genetic diversity']
+                    },
+                    {
+                        'question': 'Which of the following is a characteristic of a temperate bacteriophage?',
+                        'choices': ['a) It always causes lysis of the host cell.', 'b) It can integrate its DNA into the host genome.', 'c) It only infects gram-positive bacteria.', 'd) It does not have a protein coat.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العاثية المعتدلة (temperate bacteriophage) يمكنها دمج مادتها الوراثية في جينوم الخلية المضيفة، حيث تبقى كحالة كامنة (prophage) حتى تنشط في ظروف معينة.',
+                        'keywords': ['temperate phage', 'lysogenic cycle', 'DNA integration', 'prophage', 'bacterial virus']
+                    },
+                    {
+                        'question': 'What is the primary function of the bacterial ribosome?',
+                        'choices': ['a) DNA replication', 'b) Protein synthesis', 'c) Energy production', 'd) Cell division'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الوظيفة الرئيسية للريبوسوم البكتيري هي تخليق البروتينات عن طريق ترجمة المعلومات الوراثية من mRNA إلى سلاسل بروتينية.',
+                        'keywords': ['ribosome', 'protein synthesis', 'translation', 'mRNA', 'bacterial cell']
+                    },
+                    {
+                        'question': 'Which of the following is a phenotypic change in bacteria?',
+                        'choices': ['a) Acquisition of antibiotic resistance', 'b) Change in DNA sequence', 'c) Mutation in a gene', 'd) All of the above'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... اكتساب مقاومة المضادات الحيوية هو تغيير مظهري (phenotypic) في البكتيريا، حيث يغير سلوكها وخصائصها المرئية، على عكس التغييرات في تسلسل DNA التي هي تغييرات جينية.',
+                        'keywords': ['phenotypic change', 'antibiotic resistance', 'observable traits', 'bacterial characteristics', 'gene expression']
+                    },
+                    {
+                        'question': 'What is the significance of the F plasmid in bacterial conjugation?',
+                        'choices': ['a) It carries genes for antibiotic resistance.', 'b) It allows the formation of a pilus.', 'c) It is involved in DNA replication.', 'd) It is a type of bacteriophage.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البلازميد F (factor) مهم في اقتران البكتيريا لأنه يحتوي على الجينات اللازمة لتكوين الشعيرة (pilus) التي تستخدم كجسر لنقل المادة الوراثية بين الخلايا.',
+                        'keywords': ['F plasmid', 'conjugation', 'pilus formation', 'DNA transfer', 'fertility factor']
+                    },
+                    {
+                        'question': 'Which of the following processes can lead to genetic diversity in bacterial populations?',
+                        'choices': ['a) Binary fission', 'b) Mutation', 'c) Gene transfer', 'd) Both b and c'],
+                        'correct_answer': 'd',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... كل من الطفرات ونقل الجينات يمكن أن يؤدي إلى تنوع جيني في المجتمعات البكتيرية. الطفرات تغير المادة الوراثية الحالية، بينما ينقل الجينات مادة وراثية جديدة بين الخلايا.',
+                        'keywords': ['genetic diversity', 'mutation', 'gene transfer', 'bacterial evolution', 'adaptation']
+                    },
+                    {
+                        'question': 'What is the role of restriction enzymes in bacteria?',
+                        'choices': ['a) They help in DNA replication.', 'b) They protect against foreign DNA by cutting it.', 'c) They assist in protein synthesis.', 'd) They are involved in cell division.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... إنزيمات التقييد (restriction enzymes) في البكتيريا تحمي الخلية من DNA غريب عن طريق قطعه، وهي جزء من نظام دفاعي ضد الفيروسات البكتيرية.',
+                        'keywords': ['restriction enzymes', 'DNA defense', 'foreign DNA', 'bacterial immunity', 'phage protection']
+                    },
+                    {
+                        'question': 'Which of the following is a common method used to introduce plasmids into bacterial cells?',
+                        'choices': ['a) Electroporation', 'b) Mitosis', 'c) Cytokinesis', 'd) Meiosis'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكهتربوراسيون (electroporation) هو طريقة شائعة لإدخال البلازميدات إلى الخلايا البكتيرية، حيث يتم استخدام مجال كهربائي لزيادة نفاذية الغشاء الخلوي مؤقتًا.',
+                        'keywords': ['electroporation', 'plasmid introduction', 'genetic engineering', 'DNA uptake', 'transformation']
+                    },
+                    {
+                        'question': 'What is the main advantage of genetic recombination in bacteria?',
+                        'choices': ['a) It allows for faster reproduction.', 'b) It increases genetic diversity, enhancing survival.', 'c) It reduces mutation rates.', 'd) It simplifies metabolic processes.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الميزة الرئيسية لإعادة التركيب الجيني في البكتيريا هي زيادة التنوع الجيني، مما يعزز قدرة البكتيريا على التكيف مع البيئات المتغيرة والبقاء على قيد الحياة.',
+                        'keywords': ['genetic recombination', 'genetic diversity', 'adaptation', 'survival advantage', 'bacterial evolution']
+                    },
+                    {
+                        'question': 'Which of the following statements about bacterial chromosomes is true?',
+                        'choices': ['a) They are linear and found in the nucleus.', 'b) They are circular and located in the nucleoid region.', 'c) They contain only non-coding DNA.', 'd) They replicate through meiosis.'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكروموسومات البكتيرية دائرية وتوجد في منطقة النواة البدائية (nucleoid) في السيتوبلازم، على عكس الكروموسومات الخطية في نواة الخلايا حقيقية النواة.',
+                        'keywords': ['bacterial chromosome', 'circular DNA', 'nucleoid', 'prokaryotic cell', 'genetic material']
+                    },
+                    {
+                        'question': 'What is the primary outcome of transformation in bacteria?',
+                        'choices': ['a) Increased cell size', 'b) Acquisition of new traits', 'c) Cell division', 'd) Production of energy'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... النتيجة الرئيسية للتحول في البكتيريا هي اكتساب خصائص جديدة من خلال دمج DNA خارجي في الجينوم البكتيري، مما يمكن أن يمنح ميزات جديدة مثل مقاومة المضادات الحيوية.',
+                        'keywords': ['transformation', 'new traits', 'genetic change', 'DNA uptake', 'bacterial adaptation']
+                    }
+                ]
+            },
+            'Lecture 5': {
+                'questions': [
+                    {
+                        'question': 'What does genetic engineering involve?',
+                        'choices': ['A. Removing genes from cells', 'B. Introducing new genes into cells in vitro', 'C. Destroying DNA in the laboratory', 'D. Modifying proteins outside the cell'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الهندسة الوراثية تتضمن إدخال جينات جديدة إلى الخلايا في المختبر (in vitro)، مما يسمح بتعديل الخصائص الوراثية للكائنات الحية.',
+                        'keywords': ['genetic engineering', 'gene introduction', 'in vitro', 'DNA manipulation', 'biotechnology']
+                    },
+                    {
+                        'question': 'What is the resulting DNA molecule called when new DNA is incorporated into a bacterial chromosome?',
+                        'choices': ['A. Plasmid DNA', 'B. Chromosomal DNA', 'C. Recombinant DNA', 'D. Viral DNA'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... عندما يتم دمج DNA جديد في كروموسوم بكتيري، يسمى الجزيء الناتج "الDNA المركب" (recombinant DNA)، وهو يحتوي على تسلسل من مصدرين مختلفين.',
+                        'keywords': ['recombinant DNA', 'DNA incorporation', 'bacterial chromosome', 'genetic combination', 'biotechnology']
+                    },
+                    {
+                        'question': 'Which of the following are the best cloning vectors?',
+                        'choices': ['A. Chromosomes and ribosomes', 'B. Mitochondria and nuclei', 'C. Plasmids and bacteriophages', 'D. Viruses and fungi'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البلازميدات والعاثيات البكتيرية هي أفضل نواقل للاستنساخ الجيني، حيث يمكنها حمل الجينات المنقولة وإدخالها بكفاءة في الخلايا البكتيرية.',
+                        'keywords': ['cloning vectors', 'plasmids', 'bacteriophages', 'gene carriers', 'DNA delivery']
+                    },
+                    {
+                        'question': 'Recombinant vaccines are an example of which application of genetic engineering?',
+                        'choices': ['A. Gene therapy', 'B. Chromosomal mapping', 'C. Diagnosis of diseases', 'D. Medical applications'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... اللقاحات المركبة هي مثال على التطبيقات الطبية للهندسة الوراثية، حيث يتم استخدام تقنيات الهندسة الوراثية لإنتاج لقاحات أكثر أمانًا وفعالية.',
+                        'keywords': ['recombinant vaccines', 'medical applications', 'genetic engineering', 'vaccine production', 'biotechnology']
+                    },
+                    {
+                        'question': 'Which hormone can be produced using recombinant DNA technology?',
+                        'choices': ['A. Insulin', 'B. Thyroxine', 'C. Estrogen', 'D. Testosterone'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأنسولين هو هرمون يمكن إنتاجه باستخدام تقنية DNA المركب، حيث يتم إدخال جين الأنسولين البشري في البكتيريا لإنتاج الأنسولين بكميات تجارية.',
+                        'keywords': ['insulin', 'recombinant DNA', 'hormone production', 'biotechnology', 'diabetes treatment']
+                    },
+                    {
+                        'question': 'What does chromosomal mapping involve?',
+                        'choices': ['A. Cutting DNA into small pieces', 'B. Finding the location of genes in a genome', 'C. Growing bacteria in a petri dish', 'D. Removing mutations from genes'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... رسم خرائط الكروموسومات يتضمن تحديد موقع الجينات في الجينوم، مما يساعد في فهم وظائفها وعلاقاتها ببعضها البعض.',
+                        'keywords': ['chromosomal mapping', 'gene location', 'genome analysis', 'genetic organization', 'molecular biology']
+                    },
+                    {
+                        'question': 'What is a nucleic acid probe used for?',
+                        'choices': ['A. Detecting infectious diseases', 'B. Replicating DNA strands', 'C. Breaking down proteins', 'D. Inserting genes into cells'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... مسحوب الحمض النووي (nucleic acid probe) يستخدم للكشف عن الأمراض المعدية، حيث يمكنه تحديد وجود مسببات الأمراض عن طريق الارتباط بتسلسلات DNA أو RNA محددة.',
+                        'keywords': ['nucleic acid probe', 'disease detection', 'diagnostic tool', 'DNA identification', 'infectious diseases']
+                    },
+                    {
+                        'question': 'What is the main purpose of gene therapy?',
+                        'choices': ['A. Producing recombinant vaccines', 'B. Replacing defective genes with normal ones', 'C. Diagnosing infections', 'D. Sequencing DNA'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الهدف الرئيسي من العلاج الجيني هو استبدال الجينات المعيبة بجينات سليمة، مما يسمح بعلاج الأمراض الوراثية عن طريق تصحيح السبب الجذري للمرض.',
+                        'keywords': ['gene therapy', 'defective genes', 'genetic correction', 'disease treatment', 'medical genetics']
+                    },
+                    {
+                        'question': 'What are plasmids?',
+                        'choices': ['A. Circular DNA molecules used as vectors', 'B. Linear DNA found in bacteria', 'C. RNA molecules used for replication', 'D. Protein molecules in viruses'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البلازميدات هي جزيئات DNA دائرية صغيرة تستخدم كنواقل في الهندسة الوراثية، حيث يمكنها حمل الجينات ونقلها بين الكائنات المختلفة.',
+                        'keywords': ['plasmids', 'circular DNA', 'vectors', 'gene carriers', 'genetic engineering']
+                    },
+                    {
+                        'question': 'Which of the following is a product of recombinant DNA technology?',
+                        'choices': ['A. Antibiotics', 'B. Insulin', 'C. Lipids', 'D. Vitamin C'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأنسولين هو منتج تقنية DNA المركب، حيث يتم إنتاجه تجاريًا باستخدام البكتيريا المعدلة وراثيًا التي تحتوي على جين الأنسولين البشري.',
+                        'keywords': ['recombinant DNA', 'insulin', 'biotechnology products', 'genetic engineering', 'pharmaceuticals']
+                    },
+                    {
+                        'question': 'What does recombinant DNA technology allow scientists to do?',
+                        'choices': ['A. Destroy harmful genes', 'B. Transfer genes between organisms', 'C. Prevent gene mutations', 'D. Synthesize RNA molecules'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تقنية DNA المركب تسمح للعلماء بنقل الجينات بين الكائنات المختلفة، مما يفتح الباب أمام إنتاج بروتينات قيمة وتطوير علاجات جديدة.',
+                        'keywords': ['recombinant DNA', 'gene transfer', 'genetic manipulation', 'biotechnology', 'cross-species genetics']
+                    },
+                    {
+                        'question': 'What type of molecule is labeled in a nucleic acid probe?',
+                        'choices': ['A. Protein', 'B. Carbohydrate', 'C. Single-stranded DNA or RNA', 'D. Double-stranded DNA'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... في مسحوب الحمض النووي، يتم تمييز جزيء DNA أو RNA أحادي السلسلة، مما يسمح بالكشف عن تسلسلات محددة من الحمض النووي في العينة.',
+                        'keywords': ['nucleic acid probe', 'single-stranded DNA', 'RNA', 'molecular detection', 'diagnostic tool']
+                    },
+                    {
+                        'question': 'Which enzyme is crucial for creating recombinant DNA?',
+                        'choices': ['A. DNA polymerase', 'B. Restriction enzyme', 'C. RNA polymerase', 'D. Protease'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... إنزيمات التقييد (restriction enzymes) حاسمة لإنشاء DNA المركب، حيث يمكنها قطع DNA في مواقع محددة، مما يسمح بدمج أجزاء من مصادر مختلفة.',
+                        'keywords': ['restriction enzyme', 'DNA cutting', 'recombinant DNA', 'molecular scissors', 'genetic engineering']
+                    },
+                    {
+                        'question': 'What is the first step in creating recombinant DNA?',
+                        'choices': ['A. Cloning the cell', 'B. Amplifying proteins', 'C. Cutting DNA with restriction enzymes', 'D. Sequencing the entire genome'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الخطوة الأولى في إنشاء DNA المركب هي قطع DNA باستخدام إنزيمات التقييد، مما يسمح بعزل الجينات المرغوبة ودمجها في نواقل مناسبة.',
+                        'keywords': ['recombinant DNA', 'restriction enzymes', 'DNA cutting', 'first step', 'genetic engineering']
+                    },
+                    {
+                        'question': 'Bacteriophages are used as vectors because they can:',
+                        'choices': ['A. Replicate independently of the host', 'B. Infect human cells directly', 'C. Replace all bacterial DNA', 'D. Transcribe RNA into DNA'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العاثيات البكتيرية تستخدم كنواقل لأنها يمكنها التكاثر بشكل مستقل عن المضيف، مما يسمح بنشر الجينات المنقولة بكفاءة في الخلايا البكتيرية.',
+                        'keywords': ['bacteriophages', 'vectors', 'independent replication', 'gene delivery', 'viral vectors']
+                    },
+                    {
+                        'question': 'What is a common application of DNA sequencing?',
+                        'choices': ['A. Identifying bacterial species', 'B. Mapping chromosomes', 'C. Diagnosing genetic disorders', 'D. All of the above'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تسلسل DNA له تطبيقات متعددة، بما في ذلك تحديد أنواع البكتيريا، ورسم خرائط الكروموسومات، وتشخيص الاضطرابات الوراثية، مما يجعله أداة قوية في البحث الطبي والبيولوجي.',
+                        'keywords': ['DNA sequencing', 'species identification', 'chromosome mapping', 'genetic diagnosis', 'molecular biology']
+                    },
+                    {
+                        'question': 'Which radioactive isotopes are used in nucleic acid probes?',
+                        'choices': ['A. Hydrogen isotopes', 'B. Carbon isotopes', 'C. Phosphorus isotopes', 'D. Oxygen isotopes'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... نظائر الفوسفور المشعة تستخدم في مساحيب الحمض النووي، حيث يمكن دمجها في جزيئات DNA أو RNA وتسمح بالكشف الحساس عن التسلسلات المستهدفة.',
+                        'keywords': ['radioactive isotopes', 'phosphorus', 'nucleic acid probes', 'molecular labeling', 'diagnostic techniques']
+                    },
+                    {
+                        'question': 'What does a gene product refer to in genetic engineering?',
+                        'choices': ['A. A recombinant DNA molecule', 'B. A protein coded by the gene', 'C. A vector used in cloning', 'D. A bacterial chromosome'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... في الهندسة الوراثية، يشير منتج الجين إلى البروتين المشفر بواسطة الجين، وهو الناتج النهائي للتعبير الجيني الذي يمكن أن يكون له وظائف مختلفة في الخلية.',
+                        'keywords': ['gene product', 'protein coding', 'gene expression', 'genetic engineering', 'protein synthesis']
+                    },
+                    {
+                        'question': 'Which of the following diseases can be diagnosed using nucleic acid probes?',
+                        'choices': ['A. Diabetes', 'B. Infectious diseases', 'C. Osteoporosis', 'D. Hypertension'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... يمكن تشخيص الأمراض المعدية باستخدام مساحيب الحمض النووي، حيث يمكنها تحديد وجود مسببات الأمراض مثل الفيروسات والبكتيريا في عينات المرضى.',
+                        'keywords': ['nucleic acid probes', 'infectious diseases', 'diagnosis', 'pathogen detection', 'molecular diagnostics']
+                    },
+                    {
+                        'question': 'Gene therapy is used to correct which type of disorders?',
+                        'choices': ['A. Infectious diseases', 'B. Genetic disorders', 'C. Metabolic disorders', 'D. Autoimmune disorders'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العلاج الجيني يستخدم لتصحيح الاضطرابات الوراثية عن طريق استبدال أو تعديل الجينات المعيبة، مما يوفر علاجًا محتملاً للأمراض الناتجة عن عيوب جينية.',
+                        'keywords': ['gene therapy', 'genetic disorders', 'gene correction', 'inherited diseases', 'medical genetics']
+                    }
+                ]
+            },
+            'Lecture 6': {
+                'questions': [
+                    {
+                        'question': 'What is the primary goal of selective toxicity in antibiotics?',
+                        'choices': ['a) Inhibit the host\'s cells', 'b) Kill or inhibit bacteria without harming the host', 'c) Destroy all microorganisms in the environment', 'd) Enhance bacterial growth'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الهدف الرئيسي للسمية الانتقائية في المضادات الحيوية هو قتل أو تثبيط البكتيريا دون إيذاء المضيف، وهذا ممكن بسبب الاختلافات بين الخلايا البكتيرية وخلايا الإنسان.',
+                        'keywords': ['selective toxicity', 'antibiotics', 'bacterial inhibition', 'host safety', 'therapeutic index']
+                    },
+                    {
+                        'question': 'Which type of bacteria is targeted by broad-spectrum antibiotics?',
+                        'choices': ['a) Gram-positive only', 'b) Gram-negative only', 'c) Both Gram-positive and Gram-negative', 'd) Viruses'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المضادات الحيوية واسعة الطيف تستهدف كل من البكتيريا موجبة وسالبة الجرام، مما يجعلها مفيدة في علاج العدوى التي لم يتم تحديد مسببها بعد.',
+                        'keywords': ['broad-spectrum', 'antibiotics', 'Gram-positive', 'Gram-negative', 'wide coverage']
+                    },
+                    {
+                        'question': 'Penicillins act by inhibiting:',
+                        'choices': ['a) Protein synthesis', 'b) DNA replication', 'c) Cell wall synthesis', 'd) Membrane permeability'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البنسلينات تعمل عن طريق تثبيط تخليق جدار الخلية البكتيرية، حيث تمنع تكوين الروابط العرضية في طبقة الببتيدوغليكان، مما يؤدي إلى ضعف جدار الخلية وموت البكتيريا.',
+                        'keywords': ['penicillins', 'cell wall synthesis', 'peptidoglycan', 'bacterial inhibition', 'beta-lactams']
+                    },
+                    {
+                        'question': 'Aminoglycosides are primarily:',
+                        'choices': ['a) Nephrotoxic', 'b) Antifungal', 'c) Antiviral', 'd) Anti-inflammatory'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأمينوغليكوزيدات هي في الغالب سامة للكلى (nephrotoxic)، حيث يمكن أن تسبب تلفًا في الكلى عند استخدامها بجرعات عالية أو لفترات طويلة، مما يتطلب مراقبة وظائف الكلى أثناء العلاج.',
+                        'keywords': ['aminoglycosides', 'nephrotoxicity', 'kidney damage', 'adverse effects', 'antibiotic toxicity']
+                    },
+                    {
+                        'question': 'Which mechanism is NOT involved in antibacterial action?',
+                        'choices': ['a) Inhibition of cell wall synthesis', 'b) Inhibition of viral entry', 'c) Disruption of cell membrane function', 'd) Inhibition of protein synthesis'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تثبيط دخول الفيروس ليس آلية من آليات العمل المضادة للبكتيريا، بل هو آلية مضادة للفيروسات. المضادات الحيوية تستهدف بشكل أساسي جدار الخلية، الغشاء، تخليق البروتين، أو نسخ DNA.',
+                        'keywords': ['antibacterial mechanisms', 'viral entry', 'cell wall', 'protein synthesis', 'antibiotic action']
+                    },
+                    {
+                        'question': 'Superinfection results from:',
+                        'choices': ['a) Normal flora disturbance', 'b) Low antibiotic doses', 'c) Viral replication', 'd) Inappropriate hygiene'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العدوى الثانوية (superinfection) تحدث بسبب اضطراب في النباتات الطبيعية، حيث تقتل المضادات الحيوية الواسعة الطيف البكتيريا النافعة، مما يسمح بنمو كائنات مقاومة مثل Clostridium difficile.',
+                        'keywords': ['superinfection', 'normal flora', 'antibiotic disruption', 'C. difficile', 'opportunistic infection']
+                    },
+                    {
+                        'question': 'Which is NOT a mechanism for bacterial resistance?',
+                        'choices': ['a) Enzymatic drug destruction', 'b) Efflux pumps', 'c) Inhibition of host immunity', 'd) Alteration of drug targets'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تثبيط مناعة المضيف ليس آلية لمقاومة البكتيريا للمضادات الحيوية، بل هو آلية مسببات الأمراض. آليات المقاومة تشمل تدمير الدواء إنزيميًا، مضخات الإخراج، وتعديل أهداف الدواء.',
+                        'keywords': ['bacterial resistance', 'drug destruction', 'efflux pumps', 'target alteration', 'resistance mechanisms']
+                    },
+                    {
+                        'question': 'What promotes antibiotic resistance?',
+                        'choices': ['a) Adequate dosing', 'b) Short antibiotic courses', 'c) Indiscriminate antibiotic use', 'd) Avoiding broad-spectrum drugs'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الاستخدام العشوائي للمضادات الحيوية يزيد من مقاومة المضادات الحيوية، حيث يخلق ضغطًا انتقائيًا يشجع على نمو البكتيريا المقاومة وانتشار جينات المقاومة.',
+                        'keywords': ['antibiotic resistance', 'indiscriminate use', 'selective pressure', 'resistance development', 'antibiotic stewardship']
+                    },
+                    {
+                        'question': 'Plasmid-mediated resistance involves:',
+                        'choices': ['a) Host immunity', 'b) DNA mutations', 'c) Extrachromosomal DNA', 'd) Folic acid synthesis'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المقاومة المتوسطة بالبلازميد تتضمن DNA خارج الكروموسوم، حيث تحمل البلازميدات جينات المقاومة مثل تلك التي تشفر إنزيمات بيتا-لاكتاماز التي تدمر المضادات الحيوية.',
+                        'keywords': ['plasmid-mediated resistance', 'extrachromosomal DNA', 'resistance genes', 'beta-lactamase', 'horizontal gene transfer']
+                    },
+                    {
+                        'question': 'Efflux pumps are associated with resistance to:',
+                        'choices': ['a) Aminoglycosides', 'b) Tetracyclines', 'c) Beta-lactams', 'd) Macrolides'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... مضخات الإخراج مرتبطة بمقاومة التتراسيكلين، حيث تقوم هذه البروتينات بنشاط ضخ الدواء خارج الخلية البكتيرية، مما يقلل من تركيزه الداخلي وفعاليته.',
+                        'keywords': ['efflux pumps', 'tetracycline resistance', 'drug expulsion', 'active transport', 'resistance mechanism']
+                    },
+                    {
+                        'question': 'Antibiotic prophylaxis for dental procedures is recommended for patients with:',
+                        'choices': ['a) Healthy immune systems', 'b) Infective endocarditis history', 'c) Viral infections', 'd) Pneumonia'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الوقاية بالمضادات الحيوية للإجراءات السنية موصى بها للمرضى الذين لديهم تاريخ من التهاب الشغاف المعدي، حيث يمكن للبكتيريا من الفم أن تسبب التهاب الشغاف في هؤلاء المرضى المعرضين للخطر.',
+                        'keywords': ['antibiotic prophylaxis', 'dental procedures', 'infective endocarditis', 'prevention', 'high-risk patients']
+                    },
+                    {
+                        'question': 'The best choice for rheumatic fever prophylaxis is:',
+                        'choices': ['a) Rifampin', 'b) Amoxicillin', 'c) Penicillin G', 'd) Tetracycline'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البنسلين G هو الخيار الأفضل للوقاية من الحمى الروماتيزمية، حيث فعال ضد Streptococcus pyogenes، المسبب الرئيسي للحمى الروماتيزمية، ويمكن إعطاؤه عن طريق الحقن طويل المفعول.',
+                        'keywords': ['rheumatic fever', 'prophylaxis', 'penicillin G', 'Streptococcus pyogenes', 'prevention']
+                    },
+                    {
+                        'question': 'For cholera prophylaxis, the preferred drug is:',
+                        'choices': ['a) Amoxicillin', 'b) Rifampin', 'c) Tetracycline', 'd) Sulfonamide'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... التتراسيكلين هو الدواء المفضل للوقاية من الكوليرا، حيث فعال ضد Vibrio cholerae ويمكن أن يقلل من شدة الإسهال ومدته عند استخدامه في وقت مبكر من العدوى.',
+                        'keywords': ['cholera prophylaxis', 'tetracycline', 'Vibrio cholerae', 'diarrhea treatment', 'prevention']
+                    },
+                    {
+                        'question': 'Synergy in antibiotic therapy means:',
+                        'choices': ['a) Broadening the spectrum', 'b) Reduced drug toxicity', 'c) Combined effect greater than individual effects', 'd) Longer treatment duration'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... التآزر في العلاج بالمضادات الحيوية يعني أن التأثير المشترك أكبر من التأثيرات الفردية، حيث تعمل المضادات الحيوية معًا لتعزيز فعاليتها ضد البكتيريا.',
+                        'keywords': ['synergy', 'antibiotic therapy', 'combined effect', 'enhanced efficacy', 'drug interaction']
+                    },
+                    {
+                        'question': 'Combination therapy reduces:',
+                        'choices': ['a) Drug cost', 'b) Resistance development', 'c) Prophylactic necessity', 'd) Toxicity levels'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العلاج المركب يقلل من تطور المقاومة، حيث يصعب على البكتيريا تطوير مقاومة لمضادات حيوية متعددة في نفس الوقت، مما يحافظ على فعالية العلاج لفترة أطول.',
+                        'keywords': ['combination therapy', 'resistance development', 'antibiotic resistance', 'treatment strategy', 'prevention']
+                    },
+                    {
+                        'question': 'Beta-lactamase enzymes target:',
+                        'choices': ['a) Tetracyclines', 'b) Beta-lactam antibiotics', 'c) Sulfonamides', 'd) Quinolones'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... إنزيمات بيتا-لاكتاماز تستهدف المضادات الحيوية بيتا-لاكتام، حيث تقوم بتحطيم حلقة بيتا-لاكتام في هذه المضادات، مما يجعلها غير فعالة ضد البكتيريا.',
+                        'keywords': ['beta-lactamase', 'beta-lactam antibiotics', 'enzyme resistance', 'penicillin resistance', 'drug inactivation']
+                    },
+                    {
+                        'question': 'Sulfonamides target bacterial:',
+                        'choices': ['a) Protein synthesis', 'b) DNA replication', 'c) Folic acid synthesis', 'd) Cell wall formation'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... السلفوناميدات تستهدف تخليق حمض الفوليك في البكتيريا، حيث تعمل كمنافسات للبارا-أمينوبنزويك (PABA)، مما يمنع إنتاج حمض الفوليك الضروري لنمو البكتيريا.',
+                        'keywords': ['sulfonamides', 'folic acid synthesis', 'PABA', 'antimetabolite', 'bacterial inhibition']
+                    },
+                    {
+                        'question': 'Gram-negative bacteria resist vancomycin due to:',
+                        'choices': ['a) Lack of cell walls', 'b) Efflux pumps', 'c) Outer membrane impermeability', 'd) Chromosomal mutations'],
+                        'correct_answer': 'c',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البكتيريا سالبة الجرام تقاوم فانكومايسين بسبب عدم نفاذية الغشاء الخارجي، حيث يمنع هذا الغشاء دخول الدواء إلى هدفه في طبقة الببتيدوغليكان.',
+                        'keywords': ['Gram-negative', 'vancomycin resistance', 'outer membrane', 'impermeability', 'antibiotic access']
+                    },
+                    {
+                        'question': 'A metabolic pathway bypass is an example of:',
+                        'choices': ['a) Genetic resistance', 'b) Efflux pump', 'c) Enzymatic degradation', 'd) Target modification'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تجاوز المسار الأيضي هو مثال على المقاومة الجينية، حيث تقوم البكتيريا بتطوير مسارات بديلة لتجاوز تأثير المضادات الحيوية التي تستهدف مسارات أيضية محددة.',
+                        'keywords': ['metabolic bypass', 'genetic resistance', 'alternative pathways', 'antibiotic evasion', 'bacterial adaptation']
+                    },
+                    {
+                        'question': 'Enzyme production causing drug inactivation is typical of:',
+                        'choices': ['a) Beta-lactam resistance', 'b) Aminoglycoside resistance', 'c) Quinolone resistance', 'd) Tetracycline resistance'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... إنتاج إنزيمات تسبب تعطيل الدواء هو سمة مميزة لمقاومة بيتا-لاكتام، حيث تنتج البكتيريا إنزيمات بيتا-لاكتاماز التي تدمر حلقة بيتا-لاكتام في هذه المضادات الحيوية.',
+                        'keywords': ['enzyme production', 'drug inactivation', 'beta-lactam resistance', 'beta-lactamase', 'antibiotic degradation']
+                    },
+                    {
+                        'question': 'A superinfection with Clostridium difficile causes:',
+                        'choices': ['a) Viral overgrowth', 'b) Pseudomembranous enterocolitis', 'c) Nephrotoxicity', 'd) Allergic reactions'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العدوى الثانوية بـ Clostridium difficile تسبب التهاب القولون الكاذب الغشائي، وهو حالة خطيرة تتميز بإسهال شديد والتهاب في القولون، وغالبًا ما تحدث بعد استخدام المضادات الحيوية واسعة الطيف.',
+                        'keywords': ['C. difficile', 'superinfection', 'pseudomembranous enterocolitis', 'antibiotic-associated diarrhea', 'colitis']
+                    },
+                    {
+                        'question': 'Intrinsic resistance is associated with:',
+                        'choices': ['a) Prior drug exposure', 'b) Bacterial structural traits', 'c) Random mutation', 'd) Plasmid transfer'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المقاومة الذاتية مرتبطة بالسمات الهيكلية للبكتيريا، حيث تكون بعض البكتيريا بطبيعتها مقاومة لبعض المضادات الحيوية بسبب خصائصها الهيكلية أو الفسيولوجية.',
+                        'keywords': ['intrinsic resistance', 'structural traits', 'natural resistance', 'bacterial characteristics', 'innate immunity']
+                    },
+                    {
+                        'question': 'Which antibiotic is ineffective against dormant M. tuberculosis?',
+                        'choices': ['a) Rifampin', 'b) Beta-lactams', 'c) Aminoglycosides', 'd) All of the above'],
+                        'correct_answer': 'd',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... معظم المضادات الحيوية غير فعالة ضد السل الخامل (M. tuberculosis)، حيث تتطلب هذه المضادات نشاطًا أيضيًا فعالًا لتكون فعالة، وهو ما يفتقر إليه السل الخامل.',
+                        'keywords': ['dormant M. tuberculosis', 'antibiotic ineffectiveness', 'metabolic activity', 'treatment challenges', 'latent tuberculosis']
+                    },
+                    {
+                        'question': 'Quinolones target:',
+                        'choices': ['a) Cell wall synthesis', 'b) DNA gyrase', 'c) Protein synthesis', 'd) Membrane permeability'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الكينولونات تستهدف إنزيم DNA جيراز، وهو إنزيم ضروري لتكرار الحمض النووي في البكتيريا. عن طريق تثبيط هذا الإنزيم، تمنع الكينولونات نسخ DNA وتكاثر البكتيريا.',
+                        'keywords': ['quinolones', 'DNA gyrase', 'DNA replication', 'topoisomerase inhibitor', 'bacterial inhibition']
+                    },
+                    {
+                        'question': 'Antibiotics for subacute bacterial endocarditis prophylaxis include:',
+                        'choices': ['a) Amoxicillin', 'b) Tetracycline', 'c) Sulfonamides', 'd) Vancomycin'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الأموكسيسيلين هو أحد المضادات الحيوية المستخدمة للوقاية من التهاب الشغاف البكتيري تحت الحاد، حيث فعال ضد معظم البكتيريا التي يمكن أن تسبب هذه الحالة.',
+                        'keywords': ['subacute bacterial endocarditis', 'prophylaxis', 'amoxicillin', 'dental procedures', 'prevention']
+                    },
+                    {
+                        'question': 'Antibiotics that inhibit cell wall synthesis include:',
+                        'choices': ['a) Penicillins', 'b) Quinolones', 'c) Tetracyclines', 'd) Macrolides'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... البنسلينات هي مثال على المضادات الحيوية التي تثبط تخليق جدار الخلية، حيث تعمل على منع تكوين الروابط العرضية في طبقة الببتيدوغليكان، مما يؤدي إلى ضعف جدار الخلية وموت البكتيريا.',
+                        'keywords': ['cell wall synthesis', 'penicillins', 'beta-lactams', 'peptidoglycan', 'bacterial inhibition']
+                    },
+                    {
+                        'question': 'Resistance caused by chromosomal mutation involves:',
+                        'choices': ['a) Plasmid transfer', 'b) Altered drug targets', 'c) Efflux pumps', 'd) Enzymatic degradation'],
+                        'correct_answer': 'b',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المقاومة الناتجة عن طفرات كروموسومية تتضمن تعديل أهداف الدواء، حيث تغير الطفرات في الكروموسوم البكتيري بنية البروتينات التي يستهدفها الدواء، مما يقلل من فعاليته.',
+                        'keywords': ['chromosomal mutation', 'altered targets', 'resistance mechanism', 'genetic change', 'antibiotic binding']
+                    },
+                    {
+                        'question': 'Antibiotics that target bacterial protein synthesis act on:',
+                        'choices': ['a) Ribosomes', 'b) DNA gyrase', 'c) Cell walls', 'd) Membranes'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المضادات الحيوية التي تستهدف تخليق البروتين البكتيري تعمل على الريبوسومات، حيث تمنع ترجمة mRNA إلى بروتينات، مما يوقف نمو البكتيريا وتكاثرها.',
+                        'keywords': ['protein synthesis', 'ribosomes', 'translation', 'antibiotic target', 'bacterial inhibition']
+                    },
+                    {
+                        'question': 'Superinfections can result from the overuse of:',
+                        'choices': ['a) Broad-spectrum antibiotics', 'b) Antivirals', 'c) Antifungals', 'd) Narrow-spectrum antibiotics'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... العدوى الثانوية يمكن أن تنجم عن الإفراط في استخدام المضادات الحيوية واسعة الطيف، حيث تقتل هذه المضادات البكتيريا النافعة وتسمح بنمو الكائنات المقاومة مثل الفطريات والبكتيريا المقاومة.',
+                        'keywords': ['superinfections', 'broad-spectrum antibiotics', 'normal flora disruption', 'opportunistic pathogens', 'antibiotic overuse']
+                    },
+                    {
+                        'question': 'Antibiotics effective against anaerobic bacteria include:',
+                        'choices': ['a) Metronidazole', 'b) Tetracyclines', 'c) Quinolones', 'd) Aminoglycosides'],
+                        'correct_answer': 'a',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الميترونيدازول فعال ضد البكتيريا اللاهوائية، حيث يتم تنشيطه في البيئات اللاهوائية داخل الخلية البكتيرية، مما يؤدي إلى تكوين مركبات سامة تدمر DNA البكتيري.',
+                        'keywords': ['anaerobic bacteria', 'metronidazole', 'antibiotic treatment', 'anaerobic infections', 'drug activation']
+                    }
+                ]
+            }
+        };
+
+        // Application State
+        let currentLecture = null;
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 0;
+
+        // DOM Elements
+        const homePage = document.getElementById('homePage');
+        const examPage = document.getElementById('examPage');
+        const resultsPage = document.getElementById('resultsPage');
+        const lectureCards = document.getElementById('lectureCards');
+        const examTitle = document.getElementById('examTitle');
+        const timerElement = document.getElementById('timer');
+        const progressBar = document.getElementById('progress');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const scoreElement = document.getElementById('score');
+        const percentageElement = document.getElementById('percentage');
+        const messageElement = document.getElementById('message');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Event Listeners
+        document.getElementById('backToHomeBtn').addEventListener('click', showHomePage);
+        document.getElementById('backToHomeFromResultsBtn').addEventListener('click', showHomePage);
+        document.getElementById('finishExamBtn').addEventListener('click', finishExam);
+        document.getElementById('retakeExamBtn').addEventListener('click', retakeExam);
+
+        // Initialize the application
+        function init() {
+            renderLectureCards();
+        }
+
+        // Render lecture cards on home page
+        function renderLectureCards() {
+            lectureCards.innerHTML = '';
+            
+            for (const lectureName in examData) {
+                const lecture = examData[lectureName];
+                const card = document.createElement('div');
+                card.className = 'lecture-card';
+                card.innerHTML = `
+                    <h3>${lectureName}</h3>
+                    <p>Test your knowledge on ${lectureName.toLowerCase()}</p>
+                    <span class="question-count">${lecture.questions.length} Questions</span>
+                `;
+                card.addEventListener('click', () => startExam(lectureName));
+                lectureCards.appendChild(card);
+            }
+        }
+
+        // Start exam for a specific lecture
+        function startExam(lectureName) {
+            currentLecture = lectureName;
+            userAnswers = {};
+            
+            // Set exam title
+            examTitle.textContent = lectureName;
+            
+            // Calculate time based on number of questions (1 minute per question)
+            const questionCount = examData[lectureName].questions.length;
+            timeRemaining = questionCount * 60; // in seconds
+            
+            // Render questions
+            renderQuestions(lectureName);
+            
+            // Start timer
+            startTimer();
+            
+            // Show exam page
+            showExamPage();
+        }
+
+        // Render questions for a lecture
+        function renderQuestions(lectureName) {
+            questionsContainer.innerHTML = '';
+            
+            const questions = examData[lectureName].questions;
+            
+            questions.forEach((question, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                const difficultyClass = question.difficulty.toLowerCase();
+                const difficultyText = question.difficulty;
+                
+                questionCard.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-text">Question ${index + 1}: ${question.question}</div>
+                        <div class="difficulty ${difficultyClass}">${difficultyText}</div>
+                    </div>
+                    <div class="choices">
+                        ${question.choices.map((choice, choiceIndex) => `
+                            <div class="choice">
+                                <input type="radio" id="q${index}_c${choiceIndex}" name="q${index}" value="${choice.charAt(0)}">
+                                <label for="q${index}_c${choiceIndex}">${choice}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionCard);
+            });
+        }
+
+        // Start the exam timer
+        function startTimer() {
+            updateTimerDisplay();
+            updateProgressBar();
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                updateProgressBar();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const totalTime = examData[currentLecture].questions.length * 60;
+            const percentage = (timeRemaining / totalTime) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // Finish the exam and show results
+        function finishExam() {
+            clearInterval(timerInterval);
+            
+            // Collect user answers
+            const questions = examData[currentLecture].questions;
+            questions.forEach((question, index) => {
+                const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selectedOption) {
+                    userAnswers[index] = selectedOption.value;
+                }
+            });
+            
+            // Calculate score
+            let correctCount = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct_answer) {
+                    correctCount++;
+                }
+            });
+            
+            const totalCount = questions.length;
+            const percentage = Math.round((correctCount / totalCount) * 100);
+            
+            // Show results
+            showResults(correctCount, totalCount, percentage);
+        }
+
+        // Show results page
+        function showResults(correctCount, totalCount, percentage) {
+            // Set score
+            scoreElement.textContent = `Your Score: ${correctCount}/${totalCount}`;
+            percentageElement.textContent = `${percentage}%`;
+            
+            // Set motivational message based on performance
+            let message = '';
+            if (percentage >= 90) {
+                message = '🎉 Excellent! You have mastered this topic!';
+            } else if (percentage >= 70) {
+                message = '👏 Good job! You have a solid understanding of this topic.';
+            } else if (percentage >= 50) {
+                message = '👍 Not bad! Review the material and try again to improve your score.';
+            } else {
+                message = '💪 Keep learning! Review the material and retake the exam to improve your understanding.';
+            }
+            messageElement.textContent = message;
+            
+            // Render question results
+            renderQuestionResults();
+            
+            // Show results page
+            showResultsPage();
+        }
+
+        // Render question results
+        function renderQuestionResults() {
+            resultsContainer.innerHTML = '';
+            
+            const questions = examData[currentLecture].questions;
+            
+            questions.forEach((question, index) => {
+                const resultQuestion = document.createElement('div');
+                resultQuestion.className = 'result-question';
+                
+                // Highlight keywords in question text
+                let highlightedQuestion = question.question;
+                question.keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+                    highlightedQuestion = highlightedQuestion.replace(regex, `<span class="keyword">${keyword}</span>`);
+                });
+                
+                // Determine if user answer was correct
+                const isCorrect = userAnswers[index] === question.correct_answer;
+                
+                resultQuestion.innerHTML = `
+                    <div class="result-question-header">
+                        <div class="result-question-text">Question ${index + 1}: ${highlightedQuestion}</div>
+                        <div class="difficulty ${question.difficulty.toLowerCase()}">${question.difficulty}</div>
+                    </div>
+                    <div class="result-choices">
+                        ${question.choices.map((choice, choiceIndex) => {
+                            const choiceLetter = choice.charAt(0);
+                            let className = '';
+                            
+                            if (choiceLetter === question.correct_answer) {
+                                className = 'correct-answer';
+                            } else if (choiceLetter === userAnswers[index] && !isCorrect) {
+                                className = 'wrong-answer';
+                            }
+                            
+                            return `
+                                <div class="result-choice ${className}">
+                                    <input type="radio" id="result_q${index}_c${choiceIndex}" name="result_q${index}" value="${choiceLetter}" ${choiceLetter === userAnswers[index] ? 'checked' : ''} disabled>
+                                    <label for="result_q${index}_c${choiceIndex}">${choice}</label>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="explanation arabic-text">${question.explanation}</div>
+                `;
+                
+                resultsContainer.appendChild(resultQuestion);
+            });
+        }
+
+        // Retake the current exam
+        function retakeExam() {
+            startExam(currentLecture);
+        }
+
+        // Show home page
+        function showHomePage() {
+            homePage.style.display = 'block';
+            examPage.style.display = 'none';
+            resultsPage.style.display = 'none';
+            clearInterval(timerInterval);
+        }
+
+        // Show exam page
+        function showExamPage() {
+            homePage.style.display = 'none';
+            examPage.style.display = 'block';
+            resultsPage.style.display = 'none';
+        }
+
+        // Show results page
+        function showResultsPage() {
+            homePage.style.display = 'none';
+            examPage.style.display = 'none';
+            resultsPage.style.display = 'block';
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
